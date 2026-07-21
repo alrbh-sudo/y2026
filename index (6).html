@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نُخبة | برنامج المكافآت والنقاط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0b0f;
+    --bg-soft:#0e1015;
+    --surface:#161821;
+    --surface-2:#1e212b;
+    --border:rgba(255,255,255,0.08);
+    --border-strong:rgba(212,175,106,0.35);
+    --gold:#d4af6a;
+    --gold-soft:#f0d9a8;
+    --gold-deep:#9c7a3a;
+    --violet:#7c6ff0;
+    --violet-soft:#a89bff;
+    --text:#f2f1ed;
+    --text-muted:#9599a6;
+    --text-dim:#5f6472;
+    --success:#4ade80;
+    --danger:#f87171;
+    --radius-lg:22px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --shadow-elev:0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(124,111,240,0.14), transparent 60%),
+      radial-gradient(ellipse 900px 600px at 100% 0%, rgba(212,175,106,0.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Tajawal', 'Segoe UI', sans-serif;
+    min-height:100vh;
+    line-height:1.6;
+    padding-bottom:60px;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  .page-hidden{ display:none !important; }
+
+  a{color:inherit;}
+  button{font-family:inherit; cursor:pointer; border:none;}
+  button:disabled{cursor:not-allowed; opacity:0.55;}
+
+  /* ---------- layout shells ---------- */
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  header.topbar{
+    position:sticky; top:0; z-index:40;
+    backdrop-filter:blur(14px);
+    background:rgba(10,11,15,0.72);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; gap:12px; flex-wrap:wrap;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-weight:900; font-size:1.25rem; letter-spacing:0.5px;
+  }
+  .brand-mark{
+    width:34px; height:34px; border-radius:10px;
+    background:linear-gradient(140deg, var(--gold-soft), var(--gold-deep));
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem; color:#241a08; font-weight:900;
+    box-shadow:0 6px 18px -4px rgba(212,175,106,0.55);
+  }
+  .topbar-right{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .balance-pill{
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface);
+    border:1px solid var(--border-strong);
+    padding:8px 16px; border-radius:999px;
+    font-weight:700;
+  }
+  .balance-pill .dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--gold);
+    box-shadow:0 0 10px 2px rgba(212,175,106,0.7);
+  }
+  #topbarPoints{ color:var(--gold-soft); }
+
+  .auth-chip{
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface); border:1px solid var(--border);
+    padding:6px 8px 6px 14px; border-radius:999px; font-size:0.85rem; font-weight:700;
+  }
+  .auth-chip .avatar{
+    width:26px; height:26px; border-radius:50%;
+    background:linear-gradient(140deg, var(--violet-soft), var(--violet));
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.8rem; font-weight:900; color:#0e0b26;
+  }
+  .btn-logout{
+    background:transparent; color:var(--text-dim); font-size:0.78rem; text-decoration:underline;
+    padding:2px 4px;
+  }
+  .btn-login-pill{
+    display:flex; align-items:center; gap:6px;
+    background:var(--surface-2); border:1px solid var(--border-strong);
+    padding:8px 16px; border-radius:999px; font-weight:700; font-size:0.85rem; color:var(--gold-soft);
+  }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:56px 0 20px; text-align:center; }
+  .eyebrow{
+    display:inline-block; font-size:0.78rem; font-weight:700;
+    letter-spacing:2px; color:var(--violet-soft);
+    text-transform:uppercase;
+    border:1px solid rgba(124,111,240,0.35);
+    padding:5px 14px; border-radius:999px;
+    background:rgba(124,111,240,0.08);
+    margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(1.8rem, 4vw, 2.6rem);
+    font-weight:900; margin-bottom:10px;
+  }
+  .hero p{ color:var(--text-muted); max-width:520px; margin:0 auto; font-size:0.98rem; }
+
+  .balance-card{
+    margin:36px auto 0; max-width:420px;
+    position:relative; overflow:hidden;
+    background:linear-gradient(155deg, var(--surface-2), var(--surface));
+    border:1px solid var(--border-strong);
+    border-radius:var(--radius-lg);
+    padding:36px 28px;
+    box-shadow:var(--shadow-elev);
+  }
+  .balance-card::before{
+    content:""; position:absolute; inset:-2px;
+    background:conic-gradient(from 180deg, transparent, rgba(212,175,106,0.35), transparent 35%);
+    animation:spin 7s linear infinite;
+    opacity:0.5;
+  }
+  .balance-card::after{
+    content:""; position:absolute; inset:1px;
+    background:linear-gradient(155deg, var(--surface-2), var(--surface));
+    border-radius:calc(var(--radius-lg) - 1px);
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .balance-card-inner{ position:relative; z-index:2; }
+  .balance-label{ color:var(--text-muted); font-size:0.85rem; font-weight:700; margin-bottom:6px;}
+  .balance-value{
+    font-size:clamp(2.6rem, 8vw, 3.4rem); font-weight:700;
+    color:var(--gold-soft); letter-spacing:1px;
+    display:flex; align-items:baseline; justify-content:center; gap:8px;
+  }
+  .balance-value span.unit{ font-size:1rem; color:var(--text-muted); font-family:'Tajawal'; font-weight:700;}
+  .balance-flash{ animation:flash 0.6s ease; }
+  @keyframes flash{ 0%{ transform:scale(1);} 30%{ transform:scale(1.08); color:#fff;} 100%{ transform:scale(1);} }
+  .balance-owner{ margin-top:10px; font-size:0.78rem; color:var(--text-dim); }
+
+  /* ---------- section shared ---------- */
+  section.block{ padding:34px 0; }
+  .section-head{ margin-bottom:20px; }
+  .section-head .kicker{
+    font-size:0.75rem; color:var(--gold); font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  }
+  .section-head h2{ font-size:1.4rem; font-weight:800; margin-top:4px; }
+  .section-head p{ color:var(--text-muted); font-size:0.9rem; margin-top:4px; }
+
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:720px){ .grid-2{ grid-template-columns:1fr; } }
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:26px;
+  }
+  .panel h3{ font-size:1.05rem; font-weight:800; margin-bottom:8px; }
+  .panel .desc{ color:var(--text-muted); font-size:0.88rem; margin-bottom:20px; }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:13px 22px; border-radius:var(--radius-sm);
+    font-weight:800; font-size:0.92rem;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, opacity .15s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-gold{
+    background:linear-gradient(140deg, var(--gold-soft), var(--gold-deep));
+    color:#241a08;
+    box-shadow:0 10px 24px -8px rgba(212,175,106,0.55);
+  }
+  .btn-violet{
+    background:linear-gradient(140deg, var(--violet-soft), var(--violet));
+    color:#0e0b26;
+    box-shadow:0 10px 24px -8px rgba(124,111,240,0.55);
+  }
+  .btn-ghost{
+    background:var(--surface-2); color:var(--text); border:1px solid var(--border);
+  }
+  .btn-danger{ background:rgba(248,113,113,0.14); color:var(--danger); border:1px solid rgba(248,113,113,0.3); }
+  .btn-success{ background:rgba(74,222,128,0.14); color:var(--success); border:1px solid rgba(74,222,128,0.3); }
+  .btn-block{ width:100%; }
+  .btn-sm{ padding:8px 14px; font-size:0.8rem; border-radius:8px; }
+
+  .countdown-text{
+    font-family:'JetBrains Mono', monospace; font-size:0.85rem; color:var(--text-muted);
+    margin-top:12px; text-align:center;
+  }
+
+  /* store cards */
+  .reward-card{
+    position:relative;
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+    padding:26px; display:flex; flex-direction:column; gap:14px;
+    transition:border-color .2s ease, transform .2s ease;
+  }
+  .reward-card:hover{ border-color:var(--border-strong); transform:translateY(-2px); }
+  .tier-badge{
+    align-self:flex-start;
+    font-size:0.7rem; font-weight:800; letter-spacing:1px; text-transform:uppercase;
+    padding:4px 10px; border-radius:999px;
+  }
+  .tier-1 .tier-badge{ background:rgba(212,175,106,0.15); color:var(--gold-soft); }
+  .tier-2 .tier-badge{ background:rgba(124,111,240,0.15); color:var(--violet-soft); }
+  .reward-price{ font-family:'JetBrains Mono'; font-size:1.5rem; font-weight:700; color:var(--gold-soft); }
+  .reward-price span{ font-size:0.8rem; color:var(--text-muted); font-family:'Tajawal'; }
+
+  /* orders */
+  .orders-list{ display:flex; flex-direction:column; gap:12px; }
+  .order-row{
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:14px 18px; flex-wrap:wrap;
+  }
+  .order-meta{ display:flex; flex-direction:column; gap:2px; }
+  .order-meta strong{ font-size:0.92rem; }
+  .order-meta span{ font-size:0.78rem; color:var(--text-muted); font-family:'JetBrains Mono'; }
+  .status-badge{
+    font-size:0.75rem; font-weight:800; padding:5px 12px; border-radius:999px;
+  }
+  .status-pending{ background:rgba(212,175,106,0.15); color:var(--gold-soft); }
+  .status-done{ background:rgba(74,222,128,0.15); color:var(--success); }
+  .empty-state{
+    text-align:center; padding:30px 10px; color:var(--text-dim); font-size:0.9rem;
+    border:1px dashed var(--border); border-radius:var(--radius-sm);
+  }
+
+  /* ---------- modal / overlay ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(6,7,10,0.78);
+    backdrop-filter:blur(6px);
+    display:none; align-items:center; justify-content:center;
+    z-index:100; padding:20px;
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    width:100%; max-width:420px;
+    background:var(--surface-2); border:1px solid var(--border-strong);
+    border-radius:var(--radius-lg); padding:28px;
+    box-shadow:var(--shadow-elev);
+    animation:pop .22s ease;
+    position:relative;
+  }
+  @keyframes pop{ from{ transform:scale(0.94); opacity:0;} to{ transform:scale(1); opacity:1;} }
+  .modal h3{ font-size:1.1rem; font-weight:800; margin-bottom:6px; }
+  .modal .desc{ color:var(--text-muted); font-size:0.87rem; margin-bottom:18px; }
+  .modal-close{
+    position:absolute; top:16px; left:16px;
+    background:transparent; color:var(--text-muted); font-size:1.3rem; line-height:1;
+  }
+  .field label{ display:block; font-size:0.82rem; color:var(--text-muted); margin-bottom:6px; font-weight:700; }
+  .field input{
+    width:100%; padding:12px 14px; border-radius:10px;
+    background:var(--bg-soft); border:1px solid var(--border); color:var(--text);
+    font-family:'JetBrains Mono'; font-size:0.9rem; margin-bottom:16px;
+  }
+  .field input:focus{ outline:2px solid var(--gold); outline-offset:1px; }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-actions .btn{ flex:1; }
+  .form-note{ font-size:0.78rem; color:var(--text-dim); margin-top:-8px; margin-bottom:16px; }
+
+  /* auth tabs */
+  .auth-tabs{ display:flex; gap:8px; margin-bottom:20px; background:var(--bg-soft); padding:5px; border-radius:12px; }
+  .auth-tab{
+    flex:1; text-align:center; padding:9px 10px; border-radius:8px; font-weight:700; font-size:0.85rem;
+    color:var(--text-muted); background:transparent;
+  }
+  .auth-tab.active{ background:var(--surface-2); color:var(--gold-soft); }
+
+  /* ad modal specifics */
+  #adModal .ad-frame-holder{
+    background:var(--bg-soft); border:1px dashed var(--border-strong);
+    border-radius:var(--radius-sm); padding:16px; margin-bottom:18px; text-align:center;
+  }
+  .ad-timer{
+    font-family:'JetBrains Mono'; font-size:2rem; font-weight:700; color:var(--gold-soft);
+    text-align:center; margin-bottom:14px;
+  }
+  .ad-progress-track{
+    height:6px; background:var(--surface); border-radius:99px; overflow:hidden; margin-bottom:20px;
+  }
+  .ad-progress-fill{
+    height:100%; width:0%; background:linear-gradient(90deg, var(--violet), var(--gold));
+    transition:width 1s linear;
+  }
+
+  /* admin full page */
+  .admin-page{
+    min-height:100vh; padding:28px 0 60px;
+  }
+  .admin-page-header{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+    margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--border);
+  }
+  .admin-page-header h2{ font-size:1.5rem; font-weight:900; }
+  .admin-page-header .sub{ color:var(--text-muted); font-size:0.85rem; margin-top:4px; }
+  .admin-stats{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:24px; }
+  .stat-chip{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:14px 20px; min-width:130px;
+  }
+  .stat-chip .num{ font-family:'JetBrains Mono'; font-size:1.4rem; font-weight:700; color:var(--gold-soft); }
+  .stat-chip .lbl{ font-size:0.76rem; color:var(--text-muted); margin-top:2px; }
+  .admin-table-wrap{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+    padding:6px; overflow-x:auto;
+  }
+  table.admin-table{ width:100%; border-collapse:collapse; min-width:640px; }
+  table.admin-table th, table.admin-table td{
+    text-align:right; padding:12px 14px; border-bottom:1px solid var(--border); font-size:0.85rem;
+  }
+  table.admin-table th{ color:var(--text-muted); font-weight:700; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; }
+  table.admin-table tr:last-child td{ border-bottom:none; }
+  table.admin-table td.id-cell{ font-family:'JetBrains Mono'; }
+  .row-actions{ display:flex; gap:6px; flex-wrap:wrap; }
+  .user-chip-cell{ display:flex; align-items:center; gap:8px; }
+  .user-chip-cell .mini-avatar{
+    width:22px; height:22px; border-radius:50%; background:linear-gradient(140deg, var(--violet-soft), var(--violet));
+    display:flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:900; color:#0e0b26;
+  }
+
+  /* toast */
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface-2); border:1px solid var(--border-strong);
+    padding:14px 22px; border-radius:12px; font-weight:700; font-size:0.9rem;
+    opacity:0; pointer-events:none; transition:all .3s ease; z-index:200;
+    box-shadow:var(--shadow-elev);
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.success{ color:var(--success); border-color:rgba(74,222,128,0.4); }
+  #toast.error{ color:var(--danger); border-color:rgba(248,113,113,0.4); }
+
+  footer{ text-align:center; padding:40px 0 10px; color:var(--text-dim); font-size:0.78rem; }
+  .admin-secret-link{
+    display:inline-block; margin-top:10px; color:var(--text-dim); opacity:0.4;
+    font-size:0.72rem; text-decoration:none;
+  }
+  .admin-secret-link:hover{ opacity:0.9; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     الموقع الرئيسي
+     ============================================================ -->
+<div id="siteView">
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">ن</div>
+        <span>نُخبة للمكافآت</span>
+      </div>
+      <div class="topbar-right">
+        <div class="balance-pill">
+          <span class="dot"></span>
+          <span id="topbarPoints" class="mono">0</span>
+          <span>نقطة</span>
+        </div>
+        <div id="authArea"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section class="hero">
+      <span class="eyebrow">برنامج نقاط تجريبي · للاستخدام الشخصي والتعليمي</span>
+      <h1>اجمع نقاطك، واستبدلها بمكافآتك</h1>
+      <p>سجّل دخولك اختيارياً لحفظ رصيدك الخاص، أو تابع كزائر. اكسب نقاطاً يومياً واستبدلها بجوائزك المفضلة.</p>
+
+      <div class="balance-card">
+        <div class="balance-card-inner">
+          <div class="balance-label">رصيدك الحالي</div>
+          <div class="balance-value mono" id="mainBalance">0 <span class="unit">نقطة</span></div>
+          <div class="balance-owner" id="balanceOwnerNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="section-head">
+        <div class="kicker">اكسب المزيد</div>
+        <h2>مصادر النقاط</h2>
+        <p>مصدران يومياً لزيادة رصيدك: هدية مجانية، أو مشاهدة إعلان.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>🎁 الهدية اليومية</h3>
+          <div class="desc">احصل على 10 نقاط مجانية كل 24 ساعة، بدون أي شروط.</div>
+          <button class="btn btn-gold btn-block" id="dailyGiftBtn" onclick="claimDailyGift()">استلام 10 نقاط</button>
+          <div class="countdown-text" id="giftCountdown"></div>
+        </div>
+
+        <div class="panel">
+          <h3>📺 مشاهدة إعلان</h3>
+          <div class="desc">شاهد إعلاناً قصيراً مدته 15 ثانية واحصل على 30 نقطة فوراً.</div>
+          <button class="btn btn-violet btn-block" id="watchAdBtn" onclick="openAdModal()">مشاهدة إعلان وكسب 30 نقطة</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="section-head">
+        <div class="kicker">المتجر</div>
+        <h2>استبدال النقاط</h2>
+        <p>اختر الجائزة المناسبة، وأدخل معرف حسابك لإرسال طلب الاستبدال.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="reward-card tier-1">
+          <span class="tier-badge">الفئة الأولى</span>
+          <h3>جائزة الفئة الأولى</h3>
+          <div class="reward-price mono">300 <span>نقطة</span></div>
+          <button class="btn btn-gold btn-block" onclick="openRedeemModal('جائزة الفئة الأولى', 300)">استبدال الآن</button>
+        </div>
+
+        <div class="reward-card tier-2">
+          <span class="tier-badge">الفئة الثانية</span>
+          <h3>جائزة الفئة الثانية</h3>
+          <div class="reward-price mono">150 <span>نقطة</span></div>
+          <button class="btn btn-violet btn-block" onclick="openRedeemModal('جائزة الفئة الثانية', 150)">استبدال الآن</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="section-head">
+        <div class="kicker">سجل النشاط</div>
+        <h2>طلباتي</h2>
+        <p>حالة الطلبات التي قمت بإرسالها من المتجر.</p>
+      </div>
+      <div class="orders-list" id="userOrdersList"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div>برنامج نقاط تجريبي لا يرتبط بأي جهة حقيقية — مخصص للاستخدام الشخصي والتعليمي فقط.</div>
+    <a href="#" class="admin-secret-link" onclick="openAdminLogin(event)">⚙</a>
+  </footer>
+
+</div>
+
+<!-- ============================================================
+     صفحة الأدمن (صفحة كاملة داخل نفس الملف)
+     ============================================================ -->
+<div id="adminView" class="admin-page page-hidden">
+  <div class="wrap">
+    <div class="admin-page-header">
+      <div>
+        <h2>لوحة تحكم الأدمن</h2>
+        <div class="sub">إدارة ومتابعة كافة طلبات استبدال النقاط لجميع المستخدمين.</div>
+      </div>
+      <button class="btn btn-ghost" onclick="exitAdminView()">← العودة للموقع</button>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-chip"><div class="num mono" id="statTotalOrders">0</div><div class="lbl">إجمالي الطلبات</div></div>
+      <div class="stat-chip"><div class="num mono" id="statPendingOrders">0</div><div class="lbl">قيد الانتظار</div></div>
+      <div class="stat-chip"><div class="num mono" id="statDoneOrders">0</div><div class="lbl">تم التسليم</div></div>
+      <div class="stat-chip"><div class="num mono" id="statTotalUsers">0</div><div class="lbl">عدد المستخدمين</div></div>
+    </div>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>المستخدم</th>
+            <th>الجائزة</th>
+            <th>معرف الحساب / الملاحظة</th>
+            <th>النقاط</th>
+            <th>الحالة</th>
+            <th>إجراء</th>
+          </tr>
+        </thead>
+        <tbody id="adminOrdersBody"></tbody>
+      </table>
+      <div class="empty-state" id="adminEmptyState" style="display:none; margin:16px;">لا توجد طلبات حالياً.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Ad Modal ============ -->
+<div class="overlay" id="adModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAdModal(true)">✕</button>
+    <h3>جاري عرض الإعلان</h3>
+    <div class="desc">يرجى الانتظار حتى انتهاء العد التنازلي لإضافة نقاطك.</div>
+
+    <div class="ad-timer mono" id="adTimerText">15</div>
+    <div class="ad-progress-track"><div class="ad-progress-fill" id="adProgressFill"></div></div>
+
+    <!-- BEGIN AADS AD UNIT 2448736 -->
+    <div class="ad-frame-holder" id="adFrameHolder" style="display:none;">
+      <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+        <iframe data-aa='2448736' src='//ad.a-ads.com/2448736?size=300x250'
+                style='border:0; padding:0; width:100%; height:250px; overflow:hidden;display: block;margin: auto'></iframe>
+      </div>
+    </div>
+    <!-- END AADS AD UNIT 2448736 -->
+
+    <button class="btn btn-ghost btn-block" id="adCloseBtn" onclick="closeAdModal(false)" disabled>يرجى الانتظار...</button>
+  </div>
+</div>
+
+<!-- ============ Redeem Modal ============ -->
+<div class="overlay" id="redeemModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeRedeemModal()">✕</button>
+    <h3 id="redeemTitle">استبدال جائزة</h3>
+    <div class="desc" id="redeemDesc"></div>
+    <div class="field">
+      <label>معرف الحساب المستهدف أو ملاحظة</label>
+      <input type="text" id="redeemAccountId" placeholder="مثال: username#1234 أو ملاحظتك">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeRedeemModal()">إلغاء</button>
+      <button class="btn btn-gold" onclick="confirmRedeem()">تأكيد الطلب</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Auth Modal (تسجيل دخول / حساب جديد) ============ -->
+<div class="overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <h3>حسابك الشخصي</h3>
+    <div class="desc">سجّل دخولك لحفظ رصيدك وطلباتك الخاصة، أو تابع كزائر بدون تسجيل.</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">حساب جديد</button>
+    </div>
+
+    <div class="field">
+      <label>اسم المستخدم</label>
+      <input type="text" id="authUsername" placeholder="اسم المستخدم">
+    </div>
+    <div class="field">
+      <label>كلمة المرور</label>
+      <input type="password" id="authPassword" placeholder="••••••" onkeydown="if(event.key==='Enter')submitAuth()">
+    </div>
+    <div class="form-note" id="authNote">سيتم إنشاء رصيد خاص بهذا الحساب مستقل عن وضع الزائر.</div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeAuthModal()">إلغاء</button>
+      <button class="btn btn-gold" id="authSubmitBtn" onclick="submitAuth()">دخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Admin Login Modal (بوابة كلمة المرور فقط) ============ -->
+<div class="overlay" id="adminLoginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAdminLogin()">✕</button>
+    <h3>دخول لوحة التحكم</h3>
+    <div class="desc">هذه المنطقة مخصصة للمسؤول فقط.</div>
+    <div class="field">
+      <label>كلمة مرور الأدمن</label>
+      <input type="password" id="adminPasswordInput" placeholder="••••••" onkeydown="if(event.key==='Enter')checkAdminPassword()">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeAdminLogin()">إلغاء</button>
+      <button class="btn btn-gold" onclick="checkAdminPassword()">دخول</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   ثوابت وإعدادات
+   ========================================================= */
+const ADMIN_PASSWORD = "12345";
+const DAILY_GIFT_AMOUNT = 10;
+const AD_REWARD_AMOUNT = 30;
+const AD_DURATION_SECONDS = 15;
+const GIFT_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 hours
+const GUEST_KEY = "__guest__";
+
+const LS_KEYS = {
+  users: "rw_users",     // { username: { password, points, lastGift } }
+  session: "rw_session",  // اسم المستخدم الحالي أو null (زائر)
+  orders: "rw_orders"     // مصفوفة عامة لكل الطلبات من كل المستخدمين
+};
+
+/* =========================================================
+   حالة عامة (State)
+   ========================================================= */
+let adCountdownInterval = null;
+let giftCountdownInterval = null;
+let authMode = 'login'; // login | register
+
+/* =========================================================
+   تجزئة كلمة مرور بسيطة (غير معدة للاستخدام الإنتاجي الحقيقي)
+   ========================================================= */
+function simpleHash(str){
+  let hash = 5381;
+  for(let i = 0; i < str.length; i++){
+    hash = ((hash << 5) + hash) + str.charCodeAt(i);
+    hash = hash & hash;
+  }
+  return "h" + Math.abs(hash).toString(16);
+}
+
+/* =========================================================
+   إدارة المستخدمين والجلسة
+   ========================================================= */
+function getUsers(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEYS.users) || "{}"); }
+  catch(e){ return {}; }
+}
+function saveUsers(users){
+  localStorage.setItem(LS_KEYS.users, JSON.stringify(users));
+}
+function getSession(){
+  return localStorage.getItem(LS_KEYS.session) || null;
+}
+function setSession(username){
+  if(username) localStorage.setItem(LS_KEYS.session, username);
+  else localStorage.removeItem(LS_KEYS.session);
+}
+function getCurrentUsername(){
+  return getSession() || GUEST_KEY;
+}
+function ensureUserExists(username){
+  const users = getUsers();
+  if(!users[username]){
+    users[username] = { password: null, points: 0, lastGift: 0 };
+    saveUsers(users);
+  }
+  return users;
+}
+
+/* =========================================================
+   أدوات النقاط والوقت (خاصة بالمستخدم الحالي)
+   ========================================================= */
+function getPoints(){
+  const users = ensureUserExists(getCurrentUsername());
+  return users[getCurrentUsername()].points || 0;
+}
+function setPoints(value){
+  const username = getCurrentUsername();
+  const users = ensureUserExists(username);
+  users[username].points = Math.max(0, value);
+  saveUsers(users);
+  renderBalances(true);
+}
+function getLastGiftTime(){
+  const users = ensureUserExists(getCurrentUsername());
+  return users[getCurrentUsername()].lastGift || 0;
+}
+function setLastGiftTime(ts){
+  const username = getCurrentUsername();
+  const users = ensureUserExists(username);
+  users[username].lastGift = ts;
+  saveUsers(users);
+}
+
+/* =========================================================
+   الطلبات (مصفوفة عامة، كل طلب مرتبط باسم مستخدم)
+   ========================================================= */
+function getAllOrders(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEYS.orders) || "[]"); }
+  catch(e){ return []; }
+}
+function saveAllOrders(orders){
+  localStorage.setItem(LS_KEYS.orders, JSON.stringify(orders));
+}
+function getMyOrders(){
+  return getAllOrders().filter(o => o.username === getCurrentUsername());
+}
+function addOrder(order){
+  const orders = getAllOrders();
+  orders.unshift(order);
+  saveAllOrders(orders);
+}
+
+/* =========================================================
+   عرض الرصيد
+   ========================================================= */
+function renderBalances(flash){
+  const points = getPoints();
+  document.getElementById('topbarPoints').textContent = points;
+  const mainBalanceEl = document.getElementById('mainBalance');
+  mainBalanceEl.innerHTML = points + ' <span class="unit">نقطة</span>';
+
+  const owner = getSession();
+  document.getElementById('balanceOwnerNote').textContent = owner
+    ? "الرصيد الخاص بحساب: " + owner
+    : "أنت الآن في وضع الزائر — سجّل دخولك لحفظ رصيدك على حساب خاص بك";
+
+  if(flash){
+    mainBalanceEl.classList.remove('balance-flash');
+    void mainBalanceEl.offsetWidth;
+    mainBalanceEl.classList.add('balance-flash');
+  }
+}
+
+/* =========================================================
+   توست إشعار
+   ========================================================= */
+let toastTimeout = null;
+function showToast(message, type){
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = 'show ' + (type || '');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { toast.className = ''; }, 2600);
+}
+
+/* =========================================================
+   الهدية اليومية
+   ========================================================= */
+function formatCountdown(ms){
+  if(ms <= 0) return "00:00:00";
+  const totalSeconds = Math.floor(ms / 1000);
+  const h = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+  const m = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+  const s = String(totalSeconds % 60).padStart(2, '0');
+  return h + ":" + m + ":" + s;
+}
+
+function refreshGiftButtonState(){
+  const btn = document.getElementById('dailyGiftBtn');
+  const countdownEl = document.getElementById('giftCountdown');
+  const lastGift = getLastGiftTime();
+  const elapsed = Date.now() - lastGift;
+  const remaining = GIFT_COOLDOWN_MS - elapsed;
+
+  if(remaining > 0){
+    btn.disabled = true;
+    btn.textContent = "تم الاستلام اليوم";
+    countdownEl.textContent = "متاح خلال: " + formatCountdown(remaining);
+  } else {
+    btn.disabled = false;
+    btn.textContent = "استلام " + DAILY_GIFT_AMOUNT + " نقاط";
+    countdownEl.textContent = "";
+  }
+}
+
+function claimDailyGift(){
+  const lastGift = getLastGiftTime();
+  const elapsed = Date.now() - lastGift;
+  if(elapsed < GIFT_COOLDOWN_MS){
+    showToast("الهدية اليومية غير متاحة الآن.", "error");
+    return;
+  }
+  setPoints(getPoints() + DAILY_GIFT_AMOUNT);
+  setLastGiftTime(Date.now());
+  showToast("تم إضافة " + DAILY_GIFT_AMOUNT + " نقاط لرصيدك 🎁", "success");
+  refreshGiftButtonState();
+}
+
+function startGiftCountdownTimer(){
+  clearInterval(giftCountdownInterval);
+  refreshGiftButtonState();
+  giftCountdownInterval = setInterval(refreshGiftButtonState, 1000);
+}
+
+/* =========================================================
+   مشاهدة الإعلان
+   ========================================================= */
+function openAdModal(){
+  const modal = document.getElementById('adModal');
+  const adHolder = document.getElementById('adFrameHolder');
+  const closeBtn = document.getElementById('adCloseBtn');
+  const timerText = document.getElementById('adTimerText');
+  const progressFill = document.getElementById('adProgressFill');
+  const watchBtn = document.getElementById('watchAdBtn');
+
+  modal.classList.add('show');
+  adHolder.style.display = 'block';
+  watchBtn.disabled = true;
+  closeBtn.disabled = true;
+  closeBtn.textContent = "يرجى الانتظار...";
+  progressFill.style.width = '0%';
+
+  let secondsLeft = AD_DURATION_SECONDS;
+  timerText.textContent = secondsLeft;
+
+  clearInterval(adCountdownInterval);
+  adCountdownInterval = setInterval(() => {
+    secondsLeft -= 1;
+    const progressPct = ((AD_DURATION_SECONDS - secondsLeft) / AD_DURATION_SECONDS) * 100;
+    progressFill.style.width = progressPct + '%';
+
+    if(secondsLeft <= 0){
+      clearInterval(adCountdownInterval);
+      timerText.textContent = "0";
+      setPoints(getPoints() + AD_REWARD_AMOUNT);
+      showToast("تمت مشاهدة الإعلان! تم إضافة " + AD_REWARD_AMOUNT + " نقطة 🎉", "success");
+      closeAdModal(false);
+    } else {
+      timerText.textContent = secondsLeft;
+    }
+  }, 1000);
+}
+
+function closeAdModal(cancelled){
+  const modal = document.getElementById('adModal');
+  const adHolder = document.getElementById('adFrameHolder');
+  const watchBtn = document.getElementById('watchAdBtn');
+
+  if(cancelled){
+    clearInterval(adCountdownInterval);
+    showToast("تم إلغاء مشاهدة الإعلان، لم يتم إضافة أي نقاط.", "error");
+  }
+
+  modal.classList.remove('show');
+  adHolder.style.display = 'none';
+  watchBtn.disabled = false;
+}
+
+/* =========================================================
+   المتجر واستبدال النقاط
+   ========================================================= */
+let pendingRedeem = { name: null, cost: 0 };
+
+function openRedeemModal(name, cost){
+  if(getPoints() < cost){
+    showToast("رصيدك غير كافٍ لاستبدال هذه الجائزة.", "error");
+    return;
+  }
+  pendingRedeem = { name, cost };
+  document.getElementById('redeemTitle').textContent = "استبدال: " + name;
+  document.getElementById('redeemDesc').textContent = "سيتم خصم " + cost + " نقطة من رصيدك عند التأكيد.";
+  document.getElementById('redeemAccountId').value = "";
+  document.getElementById('redeemModal').classList.add('show');
+}
+
+function closeRedeemModal(){
+  document.getElementById('redeemModal').classList.remove('show');
+}
+
+function confirmRedeem(){
+  const accountId = document.getElementById('redeemAccountId').value.trim();
+  if(!accountId){
+    showToast("يرجى إدخال معرف الحساب أو ملاحظة.", "error");
+    return;
+  }
+  if(getPoints() < pendingRedeem.cost){
+    showToast("رصيدك غير كافٍ لاستبدال هذه الجائزة.", "error");
+    closeRedeemModal();
+    return;
+  }
+
+  setPoints(getPoints() - pendingRedeem.cost);
+
+  addOrder({
+    id: "ORD-" + Date.now(),
+    username: getCurrentUsername(),
+    service: pendingRedeem.name,
+    accountId: accountId,
+    cost: pendingRedeem.cost,
+    status: "pending",
+    createdAt: Date.now()
+  });
+
+  showToast("تم إرسال طلبك بنجاح، بانتظار المراجعة.", "success");
+  closeRedeemModal();
+  renderUserOrders();
+}
+
+/* =========================================================
+   عرض طلبات المستخدم الحالي
+   ========================================================= */
+function statusLabel(status){
+  return status === 'done'
+    ? '<span class="status-badge status-done">مكتمل ✅</span>'
+    : '<span class="status-badge status-pending">قيد الانتظار ⏳</span>';
+}
+
+function renderUserOrders(){
+  const container = document.getElementById('userOrdersList');
+  const orders = getMyOrders();
+
+  if(orders.length === 0){
+    container.innerHTML = '<div class="empty-state">لا توجد طلبات بعد. استبدل نقاطك من المتجر أعلاه.</div>';
+    return;
+  }
+
+  container.innerHTML = orders.map(order => `
+    <div class="order-row">
+      <div class="order-meta">
+        <strong>${escapeHtml(order.service)}</strong>
+        <span>${escapeHtml(order.accountId)} · ${order.cost} نقطة</span>
+      </div>
+      ${statusLabel(order.status)}
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* =========================================================
+   التسجيل / تسجيل الدخول (اختياري)
+   ========================================================= */
+function renderAuthHeader(){
+  const area = document.getElementById('authArea');
+  const session = getSession();
+
+  if(session){
+    area.innerHTML = `
+      <div class="auth-chip">
+        <span class="avatar">${escapeHtml(session.charAt(0).toUpperCase())}</span>
+        <span>${escapeHtml(session)}</span>
+        <button class="btn-logout" onclick="logoutUser()">خروج</button>
+      </div>
+    `;
+  } else {
+    area.innerHTML = `<button class="btn-login-pill" onclick="openAuthModal()">👤 تسجيل الدخول</button>`;
+  }
+}
+
+function openAuthModal(){
+  authMode = 'login';
+  updateAuthTabsUI();
+  document.getElementById('authUsername').value = "";
+  document.getElementById('authPassword').value = "";
+  document.getElementById('authModal').classList.add('show');
+}
+function closeAuthModal(){
+  document.getElementById('authModal').classList.remove('show');
+}
+
+function switchAuthTab(mode){
+  authMode = mode;
+  updateAuthTabsUI();
+}
+
+function updateAuthTabsUI(){
+  const tabLogin = document.getElementById('tabLogin');
+  const tabRegister = document.getElementById('tabRegister');
+  const submitBtn = document.getElementById('authSubmitBtn');
+  const note = document.getElementById('authNote');
+
+  if(authMode === 'login'){
+    tabLogin.classList.add('active');
+    tabRegister.classList.remove('active');
+    submitBtn.textContent = "دخول";
+    note.textContent = "أدخل بيانات حسابك الحالي لاستعادة رصيدك وطلباتك.";
+  } else {
+    tabRegister.classList.add('active');
+    tabLogin.classList.remove('active');
+    submitBtn.textContent = "إنشاء الحساب";
+    note.textContent = "سيتم إنشاء رصيد خاص بهذا الحساب مستقل عن وضع الزائر.";
+  }
+}
+
+function submitAuth(){
+  const username = document.getElementById('authUsername').value.trim();
+  const password = document.getElementById('authPassword').value;
+
+  if(!username || !password){
+    showToast("يرجى إدخال اسم المستخدم وكلمة المرور.", "error");
+    return;
+  }
+  if(username === GUEST_KEY){
+    showToast("هذا الاسم غير متاح، يرجى اختيار اسم آخر.", "error");
+    return;
+  }
+
+  const users = getUsers();
+
+  if(authMode === 'register'){
+    if(users[username]){
+      showToast("اسم المستخدم موجود بالفعل، جرّب تسجيل الدخول بدلاً من ذلك.", "error");
+      return;
+    }
+    users[username] = { password: simpleHash(password), points: 0, lastGift: 0 };
+    saveUsers(users);
+    setSession(username);
+    showToast("تم إنشاء الحساب وتسجيل الدخول بنجاح 🎉", "success");
+  } else {
+    const account = users[username];
+    if(!account || account.password !== simpleHash(password)){
+      showToast("اسم المستخدم أو كلمة المرور غير صحيحة.", "error");
+      return;
+    }
+    setSession(username);
+    showToast("تم تسجيل الدخول بنجاح، مرحباً بعودتك 👋", "success");
+  }
+
+  closeAuthModal();
+  refreshAllUserFacingUI();
+}
+
+function logoutUser(){
+  setSession(null);
+  showToast("تم تسجيل الخروج، أنت الآن في وضع الزائر.", "success");
+  refreshAllUserFacingUI();
+}
+
+function refreshAllUserFacingUI(){
+  renderAuthHeader();
+  renderBalances(true);
+  startGiftCountdownTimer();
+  renderUserOrders();
+}
+
+/* =========================================================
+   لوحة تحكم الأدمن (صفحة كاملة)
+   ========================================================= */
+function openAdminLogin(e){
+  if(e) e.preventDefault();
+  document.getElementById('adminPasswordInput').value = "";
+  document.getElementById('adminLoginModal').classList.add('show');
+}
+function closeAdminLogin(){
+  document.getElementById('adminLoginModal').classList.remove('show');
+}
+
+function checkAdminPassword(){
+  const input = document.getElementById('adminPasswordInput').value;
+  if(input === ADMIN_PASSWORD){
+    closeAdminLogin();
+    enterAdminView();
+  } else {
+    showToast("كلمة المرور غير صحيحة.", "error");
+  }
+}
+
+function enterAdminView(){
+  document.getElementById('siteView').classList.add('page-hidden');
+  document.getElementById('adminView').classList.remove('page-hidden');
+  window.scrollTo(0, 0);
+  renderAdminOrders();
+}
+function exitAdminView(){
+  document.getElementById('adminView').classList.add('page-hidden');
+  document.getElementById('siteView').classList.remove('page-hidden');
+  window.scrollTo(0, 0);
+}
+
+function renderAdminOrders(){
+  const body = document.getElementById('adminOrdersBody');
+  const emptyState = document.getElementById('adminEmptyState');
+  const orders = getAllOrders();
+  const users = getUsers();
+
+  document.getElementById('statTotalOrders').textContent = orders.length;
+  document.getElementById('statPendingOrders').textContent = orders.filter(o => o.status !== 'done').length;
+  document.getElementById('statDoneOrders').textContent = orders.filter(o => o.status === 'done').length;
+  document.getElementById('statTotalUsers').textContent = Object.keys(users).filter(u => u !== GUEST_KEY).length;
+
+  if(orders.length === 0){
+    body.innerHTML = "";
+    emptyState.style.display = 'block';
+    return;
+  }
+  emptyState.style.display = 'none';
+
+  body.innerHTML = orders.map(order => {
+    const displayName = order.username === GUEST_KEY ? "زائر" : order.username;
+    return `
+    <tr>
+      <td>
+        <div class="user-chip-cell">
+          <span class="mini-avatar">${escapeHtml(displayName.charAt(0).toUpperCase())}</span>
+          <span>${escapeHtml(displayName)}</span>
+        </div>
+      </td>
+      <td>${escapeHtml(order.service)}</td>
+      <td class="id-cell">${escapeHtml(order.accountId)}</td>
+      <td class="mono">${order.cost}</td>
+      <td>${statusLabel(order.status)}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn btn-sm btn-success" onclick="markOrderDone('${order.id}')" ${order.status === 'done' ? 'disabled' : ''}>تم التسليم ✅</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteOrder('${order.id}')">حذف ❌</button>
+        </div>
+      </td>
+    </tr>
+  `;
+  }).join('');
+}
+
+function markOrderDone(orderId){
+  const orders = getAllOrders();
+  const target = orders.find(o => o.id === orderId);
+  if(target){
+    target.status = 'done';
+    saveAllOrders(orders);
+    renderAdminOrders();
+    renderUserOrders();
+    showToast("تم تحديث حالة الطلب إلى مكتمل.", "success");
+  }
+}
+
+function deleteOrder(orderId){
+  let orders = getAllOrders();
+  orders = orders.filter(o => o.id !== orderId);
+  saveAllOrders(orders);
+  renderAdminOrders();
+  renderUserOrders();
+  showToast("تم حذف الطلب.", "success");
+}
+
+/* =========================================================
+   إغلاق النوافذ عند الضغط خارجها
+   ========================================================= */
+document.querySelectorAll('.overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if(e.target === overlay){
+      if(overlay.id === 'adModal'){
+        closeAdModal(true);
+      } else {
+        overlay.classList.remove('show');
+      }
+    }
+  });
+});
+
+/* =========================================================
+   تهيئة الصفحة عند التحميل
+   ========================================================= */
+function init(){
+  ensureUserExists(getCurrentUsername());
+  renderAuthHeader();
+  renderBalances(false);
+  startGiftCountdownTimer();
+  renderUserOrders();
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
